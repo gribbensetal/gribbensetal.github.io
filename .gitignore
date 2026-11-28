@@ -1,2 +1,4 @@
 santa/people.json
 santa/links.txt
+santa/*/people.json
+santa/*/links.txt
