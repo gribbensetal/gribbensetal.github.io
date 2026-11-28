@@ -22,6 +22,8 @@
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
+  /* No double-tap zoom anywhere: fast taps can land beside the bauble just as it vanishes */
+  html { touch-action: manipulation; }
   body {
     font-family: 'Nunito', system-ui, sans-serif;
     color: var(--snow);
@@ -89,7 +91,9 @@
   }
 
   /* ---------- shards & confetti ---------- */
-  .fx { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 5; will-change: transform, opacity; }
+  /* Clip flying pieces to the viewport so they can't make the page scrollable */
+  #fx-layer { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
+  .fx { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
   .shard { background: radial-gradient(circle at 30% 30%, #ff5a6e, var(--red) 45%, var(--red-dark)); }
   .confetti { width: 8px; height: 14px; border-radius: 2px; }
 
@@ -165,6 +169,7 @@
 </head>
 <body>
 <canvas id="snow"></canvas>
+<div id="fx-layer"></div>
 <main>
   <h1 id="title">Secret Santa</h1>
 
@@ -372,7 +377,7 @@
       pieces.push([el, 200 + Math.random() * 520]);
     }
     for (const [el, power] of pieces) {
-      document.body.append(el);
+      $('fx-layer').append(el);
       const angle = Math.random() * Math.PI * 2;
       const dx = Math.cos(angle) * power, dy = Math.sin(angle) * power - 200;
       const spin = (Math.random() - 0.5) * 1440;
